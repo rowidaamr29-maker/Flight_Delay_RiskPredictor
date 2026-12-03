@@ -2,7 +2,7 @@ Model,CV ROC-AUC,ROC-AUC std,CV PR-AUC,CV F1,CV Recall,CV Precision,CV Balanced 
 XGBoost (tuned),0.7625,0.024,0.795,0.7263,0.7253,0.7349,0.6863
 Random Forest (tuned),0.7611,0.0237,0.7928,0.7103,0.6822,0.7508,0.688
 Logistic Regression (tuned),0.7542,0.0278,0.7859,0.7076,0.6873,0.7418,0.6777
-Logistic Regression (default),0.7499,0.0294,0.783,0.7057,0.6818,0.7404,0.6774
+Logistic Regression (default),0.7499,0.0294,0.7831,0.706,0.6822,0.7404,0.6776
 Random Forest (default),0.7391,0.0365,0.7778,0.7213,0.7383,0.7134,0.6649
 Decision Tree (tuned),0.738,0.0221,0.7587,0.6866,0.6442,0.7423,0.6718
 XGBoost (default),0.7023,0.0366,0.7435,0.7076,0.7471,0.6772,0.6348
