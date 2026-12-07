@@ -1,0 +1,8 @@
+requirements.txt
+
+streamlit
+joblib
+plotly
+pandas
+numpy
+scikit-learn
