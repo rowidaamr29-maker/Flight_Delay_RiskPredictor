@@ -11,7 +11,7 @@ A CRISP-DM project that estimates the risk that a departing flight is delayed by
 
 > **Important note about the data.** The model is trained on flights departing from **Dhaka (Hazrat Shahjalal International Airport, DAC), Bangladesh, in 2022**, because no public Egyptian flight data was available to us. The project is designed for Egypt and Egyptians, and the goal is to retrain it on Egyptian airports (Cairo, Hurghada, Sharm El Sheikh...) once a data source is found. The app is a working demo of the method, not a tool for Egyptian flights yet.
 
-**Live app:** _[add the Streamlit link here]_
+**Live app:** _[(https://flightdelayriskpredictor-n4p3cxkvysps8ex8eapd7e.streamlit.app/)]_
 
 ### What the app does
 - **Predict my flight:** pick a destination, airline, date and departure hour and get a Low / Medium / High **risk level**, the real past delay rate of that level, a yes/no verdict, the best hours to fly, and a comparison of airlines.
