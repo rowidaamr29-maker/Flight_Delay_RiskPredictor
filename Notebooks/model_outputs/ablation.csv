@@ -1,0 +1,9 @@
+Feature set,n features,CV ROC-AUC,ROC-AUC std,CV PR-AUC
+Schedule only,9,0.6307,0.0509,0.6781
+Weather only,23,0.538,0.0396,0.5886
+Route / airline only,7,0.659,0.0367,0.7056
+Schedule + route + weather (old),39,0.6888,0.0532,0.7294
+  + history rates,48,0.747,0.0314,0.7807
+  + recent airport delays,46,0.705,0.0494,0.745
+All features,55,0.7565,0.0271,0.7904
+All features WITHOUT weather,32,0.7577,0.0246,0.7926
