@@ -182,8 +182,8 @@ def render_model(bundle, lang, t):
     show_table(st, pd.DataFrame({
         t["crit_col"]: [t["c_auc"].format(v=crit["MIN_ROC_AUC"]),
                         t["c_lift"].format(v=crit["MIN_LIFT_OVER_SIMPLE"], lo=f"{a['lift_ci'][0]:.3f}")],
-        t["res_col"]: [f"{a['auc']:.3f}  {t['pass'] if ok_auc else t['fail']}",
-                       f"+{a['lift']:.3f}  {t['pass'] if ok_lift else t['fail']}"],
+        t["res_col"]: [f"{a['auc']:.3f}",
+                       f"+{a['lift']:.3f}"],
     }), hide_index=True)
     (st.info if not (ok_auc and ok_lift) else st.success)(t["verdict_model"])
 
@@ -230,13 +230,28 @@ def render_model(bundle, lang, t):
     show_chart(c3, _layout(cal, 360, legend=True))
     c3.caption(t["calib_note"])
 
-    zz = [[b["tn"], b["fp"]], [b["fn"], b["tp"]]]
+    # Main matrix = standard 0.5 threshold (as in Phase 5). The cost-based operating point is optional.
+    b_main = a["binary"]
+    b_cost = a.get("binary_deployed")
+    thr_main = b_main.get("threshold", bundle["threshold"])
+    choice = b_main
+    if b_cost is not None:
+        pick = c4.radio(t["cm_pick"], [t["cm_std"].format(thr=f"{thr_main:.2f}"),
+                                       t["cm_cost"].format(thr=f"{b_cost['threshold']:.2f}")],
+                        horizontal=True, key="cm_threshold_pick")
+        choice = b_main if pick == t["cm_std"].format(thr=f"{thr_main:.2f}") else b_cost
+    thr_shown = choice.get("threshold", bundle["threshold"])
+    zz = [[choice["tn"], choice["fp"]], [choice["fn"], choice["tp"]]]
     labels = [t["ontime"], t["delayed"]]
-    cm = go.Figure(go.Heatmap(z=zz, x=labels, y=labels, text=[[f"{v:,}" for v in r] for r in zz],
+    txt = [[f"{v:,}<br>({v / max(sum(r), 1) * 100:.0f}%)" for v in r] for r in zz]
+    cm = go.Figure(go.Heatmap(z=zz, x=labels, y=labels, text=txt,
                               texttemplate="%{text}", colorscale=[[0, "#0d1730"], [1, "#38bdf8"]], showscale=False))
-    cm.update_layout(title=t["cm"], xaxis_title=t["predicted"], yaxis_title=t["actual"], yaxis=dict(autorange="reversed"))
+    cm.update_layout(title=t["cm"].format(thr=f"{thr_shown:.2f}"), xaxis_title=t["predicted"], yaxis_title=t["actual"],
+                     yaxis=dict(autorange="reversed"))
     show_chart(c4, _layout(cm, 360))
-    c4.caption(t["cm_note"].format(thr=f"{bundle['threshold']:.2f}", p=round(b["precision"] * 100), r=round(b["recall"] * 100)))
+    spec = choice.get("specificity", choice["tn"] / max(choice["tn"] + choice["fp"], 1))
+    c4.caption(t["cm_note"].format(thr=f"{thr_shown:.2f}", p=round(choice["precision"] * 100),
+                                   r=round(choice["recall"] * 100), s=round(spec * 100)))
 
     # ---- cost by threshold ----
     tt = a["threshold_table"]
