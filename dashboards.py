@@ -161,6 +161,19 @@ def render_dashboard(bundle, lang, t):
 # ----------------------------------------------------------------------------
 # 2. Model performance (from the analytics stored in the bundle)
 # ----------------------------------------------------------------------------
+def _binary_at(a, thr, fallback=None):
+    """Confusion-matrix numbers at `thr`, read from the stored threshold table (no need to re-run the notebook)."""
+    tt = a["threshold_table"]
+    row = tt[(tt["threshold"] - thr).abs() < 1e-9]
+    if row.empty:
+        return fallback
+    r = row.iloc[0]
+    tn_, fp_, fn_, tp_ = int(r["TN"]), int(r["FP"]), int(r["FN"]), int(r["TP"])
+    return {"threshold": float(thr), "tn": tn_, "fp": fp_, "fn": fn_, "tp": tp_,
+            "precision": tp_ / max(tp_ + fp_, 1), "recall": tp_ / max(tp_ + fn_, 1),
+            "specificity": tn_ / max(tn_ + fp_, 1)}
+
+
 def render_model(bundle, lang, t):
     a = bundle["analytics"]
     crit = a["criteria"]
@@ -169,7 +182,7 @@ def render_model(bundle, lang, t):
     if "traveler" in bundle:
         st.info(t["model_scope"].format(a=bundle["traveler"]["metrics"]["ROC-AUC"]))
 
-    b = a["binary"]
+    b = _binary_at(a, 0.5, a["binary"])          # standard 0.5 threshold, same as Phase 5
     m1, m2, m3, m4 = st.columns(4)
     m1.metric(t["m_auc"], f"{a['auc']:.3f}", help=t["m_ci"].format(lo=f"{a['auc_ci'][0]:.3f}", hi=f"{a['auc_ci'][1]:.3f}"))
     m2.metric(t["m_pr"], f"{a['pr_auc']:.3f}")
@@ -231,8 +244,12 @@ def render_model(bundle, lang, t):
     c3.caption(t["calib_note"])
 
     # Main matrix = standard 0.5 threshold (as in Phase 5). The cost-based operating point is optional.
-    b_main = a["binary"]
+    b_main = b
     b_cost = a.get("binary_deployed")
+    if b_cost is None and abs(bundle["threshold"] - 0.5) > 1e-9:
+        old_b = a["binary"]
+        b_cost = {**old_b, "threshold": float(bundle["threshold"])}
+        b_cost.setdefault("specificity", old_b["tn"] / max(old_b["tn"] + old_b["fp"], 1))
     thr_main = b_main.get("threshold", bundle["threshold"])
     choice = b_main
     if b_cost is not None:
