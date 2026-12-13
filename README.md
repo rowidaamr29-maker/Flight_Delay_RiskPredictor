@@ -11,7 +11,7 @@ A CRISP-DM project that estimates the risk that a departing flight is delayed by
 
 > **Important note about the data.** The model is trained on flights departing from **Dhaka (Hazrat Shahjalal International Airport, DAC), Bangladesh, in 2022**, because no public Egyptian flight data was available to us. The project is designed for Egypt and Egyptians, and the goal is to retrain it on Egyptian airports (Cairo, Hurghada, Sharm El Sheikh...) once a data source is found. The app is a working demo of the method, not a tool for Egyptian flights yet.
 
-**Live app:** _[(https://flightdelayriskpredictor-n4p3cxkvysps8ex8eapd7e.streamlit.app/)]_
+**Live app:** [Open the app](https://flightdelayriskpredictor-n4p3cxkvysps8ex8eapd7e.streamlit.app/)
 
 ### What the app does
 - **Predict my flight:** pick a destination, airline, date and departure hour and get a Low / Medium / High **risk level**, the real past delay rate of that level, a yes/no verdict, the best hours to fly, and a comparison of airlines.
@@ -32,15 +32,17 @@ A CRISP-DM project that estimates the risk that a departing flight is delayed by
   - traveler model: Low 52% → High 76%
 
 ### How the project is organised
+The notebooks are in the `Notebooks/` folder.
+
 | Notebook | CRISP-DM phase |
 |---|---|
-| `01_Business_Understanding.ipynb` | 1. Business understanding |
+| `Phase1_Business_Understanding.ipynb` | 1. Business understanding |
 | `API.ipynb` | Weather data collection (Open-Meteo) |
-| `Phase_2_Data_Understanding.ipynb` | 2. Data understanding |
-| `phase_3_flight_delay.ipynb` | 3. Data preparation |
-| `04_Modeling_v6.ipynb` | 4. Modeling |
-| `05_Evaluation.ipynb` | 5. Evaluation |
-| `06_Deployment_final_1.ipynb` | 6. Deployment: builds `deployment_bundle.joblib`, tests, monitoring, plan |
+| `Phase2_Data_Understanding.ipynb` | 2. Data understanding |
+| `Phase3_Data_Preprocessing.ipynb` | 3. Data preparation |
+| `Phase4_Modeling.ipynb` | 4. Modeling |
+| `Phase5_Evaluation.ipynb` | 5. Evaluation |
+| `Phase6_Deployment.ipynb` | 6. Deployment: builds `deployment_bundle.joblib`, tests, monitoring, plan |
 
 ```
 app.py             the Streamlit page (navigation and language switch)
@@ -56,10 +58,10 @@ Data/model_outputs/deployment_bundle.joblib   model + everything the app needs
 pip install -r requirements.txt
 streamlit run app.py
 ```
-The package versions in `requirements.txt` must match the ones used to build the bundle (the notebook `06_Deployment_final_1.ipynb` prints them).
+The package versions in `requirements.txt` must match the ones used to build the bundle (the notebook `Phase6_Deployment.ipynb` prints them).
 
 To rebuild the bundle, run the notebooks in order. They expect the raw CSV files in `Data/` (not included in this repository).
-`API.ipynb` still contains paths from the author's computer (`E:\Flight_Delay_Risk_Predictor\...`); change them before running it elsewhere.
+`API.ipynb` and `Phase3_Data_Preprocessing.ipynb` still contain paths from the author's computer (`E:\...`); change them before running them elsewhere.
 
 ### Limitations
 - Data from one airport (Dhaka) and one year (2022). Training months are January-October, the test months are November-December, which behave differently (cross-validation gave about 0.76 against 0.666 on the test).
@@ -70,7 +72,11 @@ To rebuild the bundle, run the notebooks in order. They expect the raw CSV files
 Retrain on real flights from Cairo and other Egyptian airports, add local weather and peak seasons (summer, holidays, Eid), and use Egyptian airport and airline names, which are already in `flight_risk.py`.
 
 ### Team
-_[Add the team members' names here]_
+- Rowida Amr Ali Abdelhafiz
+- Haya Mahmoud Mohamed
+- Hager Hamdy Abdelsamea Elwakel
+- Ahmed Ramy Rihan Mohamed
+- Ahmed Refaat Mohamed Mahmoud
 
 ---
 
@@ -80,7 +86,8 @@ _[Add the team members' names here]_
 
 > **ملحوظة مهمة عن البيانات.** الموديل متدرب على رحلات مغادرة من **مطار دكا (حضرت شاه جلال الدولي، DAC) في بنجلاديش خلال 2022**، لأن مفيش بيانات رحلات مصرية متاحة للعامة. المشروع متصمّم لمصر والمصريين، وهدفنا نعيد تدريبه على المطارات المصرية (القاهرة، الغردقة، شرم الشيخ...) أول ما نلاقي مصدر بيانات. التطبيق دلوقتي نسخة تجريبية بتوضّح الطريقة، ومش لرحلات مصرية لسه.
 
-**رابط التطبيق:**  https://flightdelayriskpredictor-n4p3cxkvysps8ex8eapd7e.streamlit.app/
+**رابط التطبيق:** [افتحي التطبيق](https://flightdelayriskpredictor-n4p3cxkvysps8ex8eapd7e.streamlit.app/)
+
 ### التطبيق بيعمل إيه
 - **توقّع رحلتك:** تختاري الوجهة والشركة والتاريخ وساعة الإقلاع، وتاخدي **مستوى خطورة** (Low / Medium / High) ونسبة التأخير الفعلية لنفس المستوى وحكم بنعم/لا وأحسن ساعات للسفر ومقارنة بين الشركات.
 - **لوحة البيانات:** نسب التأخير حسب الساعة واليوم والشهر والشركة والوجهة، مع فلاتر.
@@ -100,27 +107,36 @@ _[Add the team members' names here]_
   - موديل المسافر: Low 52% ← High 76%
 
 ### تنظيم المشروع
+النوتبوكس في فولدر `Notebooks/`.
+
 | النوتبوك | مرحلة CRISP-DM |
 |---|---|
-| `01_Business_Understanding.ipynb` | 1. فهم الأعمال |
+| `Phase1_Business_Understanding.ipynb` | 1. فهم الأعمال |
 | `API.ipynb` | جمع بيانات الطقس (Open-Meteo) |
-| `Phase_2_Data_Understanding.ipynb` | 2. فهم البيانات |
-| `phase_3_flight_delay.ipynb` | 3. تجهيز البيانات |
-| `04_Modeling_v6.ipynb` | 4. بناء الموديل |
-| `05_Evaluation.ipynb` | 5. التقييم |
-| `06_Deployment_final_1.ipynb` | 6. النشر: بيبني `deployment_bundle.joblib` وبيعمل اختبارات ومراقبة وخطة |
+| `Phase2_Data_Understanding.ipynb` | 2. فهم البيانات |
+| `Phase3_Data_Preprocessing.ipynb` | 3. تجهيز البيانات |
+| `Phase4_Modeling.ipynb` | 4. بناء الموديل |
+| `Phase5_Evaluation.ipynb` | 5. التقييم |
+| `Phase6_Deployment.ipynb` | 6. النشر: بيبني `deployment_bundle.joblib` وبيعمل اختبارات ومراقبة وخطة |
 
-ملفات التطبيق: `app.py` (الصفحة وزرار اللغة)، `flight_risk.py` (المنطق وأسماء الشركات والمطارات)، `dashboards.py` (صفحات اللوحة والأداء وعن المشروع)، `i18n.py` (كل الجمل بالعربي والإنجليزي)، `.streamlit/config.toml` (الثيم الغامق)، و`Data/model_outputs/deployment_bundle.joblib` (الموديل وكل اللي التطبيق محتاجه).
+```
+app.py             صفحة Streamlit (التنقل وزرار اللغة)
+flight_risk.py     المنطق: مستويات الخطورة وحساب موديل المسافر وأسماء الشركات والمطارات
+dashboards.py      صفحات اللوحة وأداء الموديل وعن المشروع
+i18n.py            كل الجمل بالعربي والإنجليزي
+.streamlit/config.toml   الثيم الغامق
+Data/model_outputs/deployment_bundle.joblib   الموديل وكل اللي التطبيق محتاجه
+```
 
 ### التشغيل على جهازك
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
-إصدارات المكتبات في `requirements.txt` لازم تطابق اللي اتبني بيها الـ bundle (النوتبوك `06_Deployment_final_1.ipynb` بيطبعها).
+إصدارات المكتبات في `requirements.txt` لازم تطابق اللي اتبني بيها الـ bundle (النوتبوك `Phase6_Deployment.ipynb` بيطبعها).
 
 لإعادة بناء الـ bundle شغّلي النوتبوكس بالترتيب. هي محتاجة ملفات CSV الأصلية في فولدر `Data/` (مش موجودة في الريبو ده).
-النوتبوك `API.ipynb` فيه مسارات من جهاز صاحبة المشروع (`E:\Flight_Delay_Risk_Predictor\...`)، غيّريها قبل ما تشغّليه على جهاز تاني.
+النوتبوكس `API.ipynb` و`Phase3_Data_Preprocessing.ipynb` فيهم مسارات من جهاز صاحبة المشروع (`E:\...`)، غيّريها قبل ما تشغّليهم على جهاز تاني.
 
 ### الحدود
 - بيانات من مطار واحد (دكا) وسنة واحدة (2022). شهور التدريب من يناير لأكتوبر، وشهور الاختبار نوفمبر وديسمبر ومختلفة عنها (الـ cross-validation طلع حوالي 0.76 والاختبار 0.666).
@@ -131,3 +147,8 @@ streamlit run app.py
 إعادة التدريب على رحلات حقيقية من مطار القاهرة والمطارات المصرية، وإضافة الطقس المحلي ومواسم الذروة (الصيف والأعياد والإجازات)، واستخدام أسماء المطارات والشركات المصرية الموجودة أصلًا في `flight_risk.py`.
 
 ### الفريق
+- رويدا عمرو علي عبد الحفيظ
+- هيا محمود محمد
+- هاجر حمدي عبد السميع الوكيل
+- أحمد رامي ريحان محمد
+- أحمد رفعت محمد محمود
